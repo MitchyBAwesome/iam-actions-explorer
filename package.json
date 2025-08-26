@@ -1,7 +1,7 @@
 {
-  "name": "aws-iam-actions-viewer",
+  "name": "aws-iam-actions-explorer",
   "version": "1.0.0",
-  "description": "Vue.js app for viewing AWS IAM Actions",
+  "description": "Vue.js app for exploring AWS IAM Actions",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "vue": "^3.3.4",
-    "axios": "^1.5.0"
+    "axios": "^1.5.0",
+    "pinia": "^2.1.6",
+    "vue-router": "^4.2.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^4.3.4",

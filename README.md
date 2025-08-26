@@ -1,14 +1,17 @@
-# AWS IAM Actions Viewer
+# AWS IAM Actions Explorer
 
-A Vue.js application for browsing AWS services and viewing their available IAM actions using the AWS Programmatic Service Reference API.
+A Vue.js single page application (SPA) for browsing AWS services and viewing their available IAM actions using the AWS Programmatic Service Reference API.
 
 ## Features
 
-- Fetches all available AWS services from the Service Reference API
-- Displays services in a clean, searchable grid layout
-- Allows selection of a specific service to view its IAM actions
-- Shows action count and outputs actions to console
-- Responsive design with loading states and error handling
+- **Service Discovery**: Fetches all available AWS services from the Service Reference API
+- **Smart Search**: Searchable dropdown with autocomplete for service selection
+- **Action Analysis**: Displays IAM actions with detailed annotations and properties
+- **Advanced Filtering**: Filter actions by Write, List, Permission Management, and Tagging properties
+- **Visual Indicators**: Color-coded badges for quick action type identification
+- **SPA Navigation**: Proper routing with shareable URLs for specific services
+- **State Management**: Centralized state with Pinia for scalable data management
+- **Component Architecture**: Modular, reusable Vue components
 
 ## Setup
 
@@ -26,10 +29,41 @@ npm run dev
 
 ## Usage
 
-1. The app will automatically load all available AWS services
-2. Click on any service card to view its IAM actions
-3. Actions will be displayed in the UI and logged to the browser console
-4. Use the "Back to Services" button to return to the service list
+1. **Home Page**: The app automatically loads all available AWS services
+2. **Service Selection**: Use the searchable dropdown to find and select a service
+3. **Action Viewing**: Navigate to `/service/{serviceName}` to view IAM actions
+4. **Filtering**: Use the filter controls to narrow down actions by properties
+5. **Navigation**: Use browser back/forward buttons or the navigation links
+
+## Architecture
+
+### Components
+- `ServiceSelector.vue` - Searchable dropdown for service selection
+- `ActionsList.vue` - Display component for IAM actions with badges
+- `ActionFilters.vue` - Filter controls for action properties
+
+### Views
+- `Home.vue` - Main landing page with service selection
+- `ServiceActions.vue` - Service-specific action display page
+
+### State Management
+- `stores/awsServices.js` - Pinia store for centralized state management
+
+### Services
+- `services/awsApi.js` - API service layer for AWS Service Reference calls
+
+## User Experience Benefits:
+1. Quick Visual Scanning - Color-coded badges make it easy to identify action types
+2. Focused Analysis - Filter to see only write actions, list actions, etc.
+3. Tooltips - Hover over badges for explanations
+4. Responsive Design - Works well on mobile devices
+5. Clear Hierarchy - Action name prominent, annotations secondary
+
+## Example Use Cases:
+1. Security Review: Filter to see only "Write" actions for permission auditing
+2. Policy Creation: Use "Permission Management" filter to find relevant actions
+3. Resource Discovery: Use "List" filter to find actions for browsing resources
+4. Tagging Strategy: Filter "Tagging Only" actions for tag management policies
 
 ## API Endpoints Used
 
