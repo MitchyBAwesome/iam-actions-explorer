@@ -57,10 +57,10 @@ export const useAwsServicesStore = defineStore('awsServices', {
         this.loading = true
         this.error = null
         
-        // Try direct API call first, fallback to proxy in development
+        // Use proxy in both dev and production
         const apiUrl = import.meta.env.DEV 
           ? '/api/servicereference/' 
-          : 'https://servicereference.us-east-1.amazonaws.com/'
+          : import.meta.env.VITE_PROXY_URL || '/api/servicereference/'
         
         const response = await axios.get(apiUrl)
         this.services = response.data.sort((a, b) => a.service.localeCompare(b.service))
@@ -135,9 +135,12 @@ export const useAwsServicesStore = defineStore('awsServices', {
     },
 
     getProxyUrl(awsUrl) {
-      // In development, use proxy. In production, use direct URL
-      if (import.meta.env.DEV && awsUrl.startsWith('https://servicereference.us-east-1.amazonaws.com/')) {
-        return awsUrl.replace('https://servicereference.us-east-1.amazonaws.com', '/api/servicereference')
+      // Use proxy in both dev and production
+      if (awsUrl.startsWith('https://servicereference.us-east-1.amazonaws.com/')) {
+        const baseURL = import.meta.env.DEV 
+          ? '/api/servicereference'
+          : import.meta.env.VITE_PROXY_URL || '/api/servicereference'
+        return awsUrl.replace('https://servicereference.us-east-1.amazonaws.com', baseURL)
       }
       return awsUrl
     }

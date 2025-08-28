@@ -1,13 +1,13 @@
 # AWS IAM Actions Explorer
 
-A Vue.js single page application (SPA) for browsing AWS services and viewing their available IAM actions using the AWS Programmatic Service Reference API.
+AWS IAM Actions Explorer is a Vue.js single page application (SPA) for browsing AWS services and viewing their available IAM actions using the AWS Programmatic Service Reference API.
 
 ## Features
 
 - **Service Discovery**: Fetches all available AWS services from the Service Reference API
 - **Smart Search**: Searchable dropdown with autocomplete for service selection
 - **Action Analysis**: Displays IAM actions with detailed annotations and properties
-- **Advanced Filtering**: Filter actions by Write, List, Permission Management, and Tagging properties
+- **Advanced Filtering**: Filter actions by Write, List, Permission Management, Tagging, and Delete properties
 - **Visual Indicators**: Color-coded badges for quick action type identification
 - **SPA Navigation**: Proper routing with shareable URLs for specific services
 - **State Management**: Centralized state with Pinia for scalable data management
@@ -64,6 +64,7 @@ npm run dev
 2. Policy Creation: Use "Permission Management" filter to find relevant actions
 3. Resource Discovery: Use "List" filter to find actions for browsing resources
 4. Tagging Strategy: Filter "Tagging Only" actions for tag management policies
+5. Risk Assessment: Use "Delete" filter to identify potentially destructive actions
 
 ## API Endpoints Used
 
