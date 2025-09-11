@@ -128,15 +128,25 @@
       <div v-if="actions.length > 0 && filteredActions.length === 0" class="no-filtered-results">
         No actions match the selected filters. Try adjusting your filter criteria.
       </div>
+
+      <!-- Policy Creator -->
+      <PolicyCreator 
+        v-if="actions.length > 0"
+        :current-service="selectedService.service"
+        :available-actions="filteredActions.map(a => a.Name)"
+      />
     </div>
   </div>
 </template>
 <script>
-import
- axios from 'axios'
+import axios from 'axios'
+import PolicyCreator from './components/PolicyCreator.vue'
 
 export default {
   name: 'App',
+  components: {
+    PolicyCreator
+  },
   data() {
     return {
       services: [],
