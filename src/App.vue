@@ -48,93 +48,106 @@
 
     <!-- Actions for selected service -->
     <div v-if="selectedService" class="actions-section">
-      <div class="actions-header">
-        <h2>{{ selectedService.service }} Actions</h2>
-        <div class="actions-count">
-          {{ actions.length }} actions found
-        </div>
-      </div>
-      
-      <button @click="clearSelection" class="back-button">
-        ← Choose Different Service
-      </button>
-
-      <div v-if="loadingActions" class="loading">
-        Loading actions for {{ selectedService.service }}...
-      </div>
-
-      <div v-if="actionsError" class="error">
-        {{ actionsError }}
-      </div>
-
-      <!-- Filter controls -->
-      <div v-if="actions.length > 0" class="filter-controls">
-        <h3>Filter by Properties:</h3>
-        <div class="filter-badges">
-          <label class="filter-checkbox">
-            <input type="checkbox" v-model="filters.showWriteOnly" />
-            <span class="badge write">Write Actions Only</span>
-          </label>
-          <label class="filter-checkbox">
-            <input type="checkbox" v-model="filters.showListOnly" />
-            <span class="badge list">List Actions Only</span>
-          </label>
-          <label class="filter-checkbox">
-            <input type="checkbox" v-model="filters.showPermissionMgmt" />
-            <span class="badge permission">Permission Management Only</span>
-          </label>
-          <label class="filter-checkbox">
-            <input type="checkbox" v-model="filters.showTaggingOnly" />
-            <span class="badge tagging">Tagging Actions Only</span>
-          </label>
-        </div>
-      </div>
-
-      <div v-if="filteredActions.length > 0" class="actions-list">
-        <div 
-          v-for="action in filteredActions" 
-          :key="action.Name"
-          class="action-item"
-        >
-          <div class="action-name">{{ action.Name }}</div>
-          <div class="action-badges">
-            <span v-if="action.Annotations?.Properties?.IsWrite" class="badge write" title="This action modifies resources">
-              Write
-            </span>
-            <span v-if="action.Annotations?.Properties?.IsList" class="badge list" title="This action lists resources">
-              List
-            </span>
-            <span v-if="action.Annotations?.Properties?.IsPermissionManagement" class="badge permission" title="This action manages permissions">
-              Permission Mgmt
-            </span>
-            <span v-if="action.Annotations?.Properties?.IsTaggingOnly" class="badge tagging" title="This action only manages tags">
-              Tagging Only
-            </span>
-            <span v-if="!action.Annotations?.Properties?.IsWrite && !action.Annotations?.Properties?.IsList" class="badge read" title="This action reads resources">
-              Read
-            </span>
+      <div class="actions-layout">
+        <!-- Left column - Actions list -->
+        <div class="actions-column">
+          <div class="actions-header">
+            <h2>{{ selectedService.service }} Actions</h2>
+            <div class="actions-count">
+              {{ actions.length }} actions found
+            </div>
           </div>
-          <div v-if="action.SupportedBy" class="support-info">
-            <small>
-              <strong>Supported by:</strong>
-              <span v-if="action.SupportedBy['IAM Access Analyzer Policy Generation']" class="support-item">Policy Generation</span>
-              <span v-if="action.SupportedBy['IAM Action Last Accessed']" class="support-item">Last Accessed</span>
-              <span v-if="!action.SupportedBy['IAM Access Analyzer Policy Generation'] && !action.SupportedBy['IAM Action Last Accessed']" class="support-item none">None</span>
-            </small>
+          
+          <button @click="clearSelection" class="back-button">
+            ← Choose Different Service
+          </button>
+
+          <div v-if="loadingActions" class="loading">
+            Loading actions for {{ selectedService.service }}...
+          </div>
+
+          <div v-if="actionsError" class="error">
+            {{ actionsError }}
+          </div>
+
+          <!-- Filter controls -->
+          <div v-if="actions.length > 0" class="filter-controls">
+            <h3>Filter by Properties:</h3>
+            <div class="filter-badges">
+              <label class="filter-checkbox">
+                <input type="checkbox" v-model="filters.showWriteOnly" />
+                <span class="badge write">Write Actions Only</span>
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" v-model="filters.showListOnly" />
+                <span class="badge list">List Actions Only</span>
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" v-model="filters.showPermissionMgmt" />
+                <span class="badge permission">Permission Management Only</span>
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" v-model="filters.showTaggingOnly" />
+                <span class="badge tagging">Tagging Actions Only</span>
+              </label>
+            </div>
+          </div>
+
+          <div v-if="filteredActions.length > 0" class="actions-list">
+            <div 
+              v-for="action in filteredActions" 
+              :key="action.Name"
+              :class="['action-item', { selected: selectedActions.includes(action.Name) }]"
+              @click="toggleAction(action.Name)"
+            >
+              <div class="action-name">
+                <span class="action-checkbox">{{ selectedActions.includes(action.Name) ? '✓' : '+' }}</span>
+                {{ action.Name }}
+              </div>
+              <div class="action-badges">
+                <span v-if="action.Annotations?.Properties?.IsWrite" class="badge write" title="This action modifies resources">
+                  Write
+                </span>
+                <span v-if="action.Annotations?.Properties?.IsList" class="badge list" title="This action lists resources">
+                  List
+                </span>
+                <span v-if="action.Annotations?.Properties?.IsPermissionManagement" class="badge permission" title="This action manages permissions">
+                  Permission Mgmt
+                </span>
+                <span v-if="action.Annotations?.Properties?.IsTaggingOnly" class="badge tagging" title="This action only manages tags">
+                  Tagging Only
+                </span>
+                <span v-if="!action.Annotations?.Properties?.IsWrite && !action.Annotations?.Properties?.IsList" class="badge read" title="This action reads resources">
+                  Read
+                </span>
+              </div>
+              <div v-if="action.SupportedBy" class="support-info">
+                <small>
+                  <strong>Supported by:</strong>
+                  <span v-if="action.SupportedBy['IAM Access Analyzer Policy Generation']" class="support-item">Policy Generation</span>
+                  <span v-if="action.SupportedBy['IAM Action Last Accessed']" class="support-item">Last Accessed</span>
+                  <span v-if="!action.SupportedBy['IAM Access Analyzer Policy Generation'] && !action.SupportedBy['IAM Action Last Accessed']" class="support-item none">None</span>
+                </small>
+              </div>
+            </div>
+          </div>
+          
+          <div v-if="actions.length > 0 && filteredActions.length === 0" class="no-filtered-results">
+            No actions match the selected filters. Try adjusting your filter criteria.
           </div>
         </div>
-      </div>
-      
-      <div v-if="actions.length > 0 && filteredActions.length === 0" class="no-filtered-results">
-        No actions match the selected filters. Try adjusting your filter criteria.
-      </div>
 
-      <!-- Policy Creator -->
-      <PolicyCreator 
-        v-if="actions.length > 0"
-        :current-service="selectedService.service"
-        :available-actions="filteredActions.map(a => a.Name)"
-      />
+        <!-- Right column - Policy Creator -->
+        <div class="policy-column">
+          <PolicyCreator 
+            v-if="actions.length > 0"
+            :current-service="selectedService.service"
+            :available-actions="filteredActions.map(a => `${selectedService.service.toLowerCase()}:${a.Name}`)"
+            :selected-actions="selectedActions.map(a => `${selectedService.service.toLowerCase()}:${a}`)"
+            @update-selected-actions="selectedActions = $event.map(a => a.replace(`${selectedService.service.toLowerCase()}:`, ''))"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -159,6 +172,7 @@ export default {
       searchQuery: '',
       showDropdown: false,
       highlightedIndex: -1,
+      selectedActions: [],
       filters: {
         showWriteOnly: false,
         showListOnly: false,
@@ -279,11 +293,21 @@ export default {
       this.searchQuery = ''
       this.showDropdown = false
       this.highlightedIndex = -1
+      this.selectedActions = []
       this.filters = {
         showWriteOnly: false,
         showListOnly: false,
         showPermissionMgmt: false,
         showTaggingOnly: false
+      }
+    },
+
+    toggleAction(actionName) {
+      const index = this.selectedActions.indexOf(actionName)
+      if (index > -1) {
+        this.selectedActions.splice(index, 1)
+      } else {
+        this.selectedActions.push(actionName)
       }
     },
     
@@ -322,3 +346,67 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.actions-layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.actions-column {
+  flex: 1;
+  min-width: 0; /* Allows flex item to shrink below content size */
+}
+
+.policy-column {
+  width: 400px;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.action-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.action-name {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.action-item:hover {
+  background-color: #f5f5f5;
+  border-left-color: #1976d2;
+}
+
+.action-item.selected {
+  background-color: #e3f2fd;
+  border-left-color: #1976d2;
+}
+
+.action-checkbox {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  line-height: 18px;
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  margin-right: 8px;
+  font-size: 12px;
+  background: white;
+}
+
+.action-item.selected .action-checkbox {
+  background: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+</style>

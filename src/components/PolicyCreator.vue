@@ -18,7 +18,7 @@
           <option v-for="action in availableActions" :key="action" :value="action">{{ action }}</option>
         </select>
         <div class="selected-actions">
-          <span v-for="action in policyActions" :key="action" class="action-tag">
+          <span v-for="action in selectedActions" :key="action" class="action-tag">
             {{ action }}
             <button @click="removeAction(action)">×</button>
           </span>
@@ -57,8 +57,10 @@ export default {
   name: 'PolicyCreator',
   props: {
     currentService: String,
-    availableActions: Array
+    availableActions: Array,
+    selectedActions: Array
   },
+  emits: ['update-selected-actions'],
   data() {
     return {
       selectedAction: '',
@@ -67,7 +69,6 @@ export default {
         resources: '*',
         conditions: []
       },
-      policyActions: [],
       conditionOperators: [
         'StringEquals', 'StringNotEquals', 'StringLike', 'StringNotLike',
         'NumericEquals', 'NumericNotEquals', 'NumericLessThan', 'NumericGreaterThan',
@@ -80,7 +81,7 @@ export default {
     generatedPolicy() {
       const statement = {
         Effect: this.policy.effect,
-        Action: this.policyActions.length ? this.policyActions : ['*'],
+        Action: this.selectedActions.length ? this.selectedActions : ['*'],
         Resource: this.policy.resources.split('\n').filter(r => r.trim())
       };
 
@@ -104,13 +105,15 @@ export default {
   },
   methods: {
     addSelectedAction() {
-      if (this.selectedAction && !this.policyActions.includes(this.selectedAction)) {
-        this.policyActions.push(this.selectedAction);
-        this.selectedAction = '';
+      if (this.selectedAction && !this.selectedActions.includes(this.selectedAction)) {
+        const newActions = [...this.selectedActions, this.selectedAction]
+        this.$emit('update-selected-actions', newActions)
+        this.selectedAction = ''
       }
     },
     removeAction(action) {
-      this.policyActions = this.policyActions.filter(a => a !== action);
+      const newActions = this.selectedActions.filter(a => a !== action)
+      this.$emit('update-selected-actions', newActions)
     },
     addCondition() {
       this.policy.conditions.push({ operator: '', key: '', value: '' });
@@ -127,10 +130,17 @@ export default {
 
 <style scoped>
 .policy-creator {
-  margin-top: 2rem;
   padding: 1rem;
   border: 1px solid #ddd;
   border-radius: 8px;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.policy-creator h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
 }
 
 .form-group {
@@ -141,19 +151,22 @@ export default {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: bold;
+  font-size: 0.9rem;
 }
 
 .selected-actions {
   margin-bottom: 0.5rem;
+  max-height: 120px;
+  overflow-y: auto;
 }
 
 .action-tag {
   display: inline-block;
   background: #e3f2fd;
   padding: 0.25rem 0.5rem;
-  margin: 0.25rem;
+  margin: 0.25rem 0.25rem 0.25rem 0;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .action-tag button {
@@ -166,35 +179,49 @@ export default {
 
 .condition-row {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
   margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
 }
 
 .condition-row input, .condition-row select {
-  flex: 1;
+  width: 100%;
 }
 
 .policy-output {
-  margin-top: 2rem;
+  margin-top: 1rem;
+}
+
+.policy-output h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
 }
 
 .policy-output pre {
   background: #f5f5f5;
-  padding: 1rem;
+  padding: 0.75rem;
   border-radius: 4px;
   overflow-x: auto;
+  font-size: 0.8rem;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 select, input, textarea {
   padding: 0.5rem;
   border: 1px solid #ddd;
   border-radius: 4px;
+  font-size: 0.9rem;
 }
 
 textarea {
   width: 100%;
   min-height: 60px;
   resize: vertical;
+  box-sizing: border-box;
 }
 
 button {
@@ -204,6 +231,7 @@ button {
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  font-size: 0.9rem;
 }
 
 button:hover {
